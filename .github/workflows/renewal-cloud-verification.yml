@@ -1,0 +1,66 @@
+name: Verify Renewal submission in the cloud
+
+on:
+  push:
+    branches:
+      - verify/renewal-cloud-5ae0823
+    paths:
+      - .github/workflows/renewal-cloud-verification.yml
+
+permissions: {}
+
+jobs:
+  verify:
+    name: Renewal regression and official scoring
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the exact submitted commit
+        env:
+          SUBMITTED_COMMIT: 5ae08230acd78d423d4fa4a7ac79992948bc614f
+        run: |
+          source_dir="$RUNNER_TEMP/renewal-source"
+          git init --quiet "$source_dir"
+          git -C "$source_dir" fetch --no-tags --depth=1 https://github.com/Bhargava1905/workelate-renewal.git "$SUBMITTED_COMMIT"
+          git -C "$source_dir" -c advice.detachedHead=false checkout --detach FETCH_HEAD
+          test "$(git -C "$source_dir" rev-parse HEAD)" = "$SUBMITTED_COMMIT"
+          python3 --version
+          node --version
+      - name: Regression suite and frontend syntax
+        working-directory: ${{ runner.temp }}/renewal-source
+        run: |
+          python3 -B -m unittest discover -s tests -v
+          node --check renewal/static/app.js
+      - name: Regenerate and score pilot and rollout
+        working-directory: ${{ runner.temp }}/renewal-source
+        run: |
+          data_root=WorkElate-Both-Participants/Renewal
+          pilot="$RUNNER_TEMP/pilot.jsonl"
+          rollout="$RUNNER_TEMP/rollout.jsonl"
+          python3 -B -m renewal run --input "$data_root/data/1000/renewal" --output "$pilot"
+          cmp "$pilot" pilot.jsonl
+          echo "Pilot output matches the submitted file byte for byte."
+          python3 -B "$data_root/check.py" renewal 1000 "$pilot"
+          python3 -B -m renewal run --input "$data_root/data/10000/renewal" --output "$rollout"
+          cmp "$rollout" rollout.jsonl
+          echo "Rollout output matches the submitted file byte for byte."
+          python3 -B "$data_root/check.py" renewal 10000 "$rollout"
+      - name: Duplicate replay and benchmark equivalence
+        working-directory: ${{ runner.temp }}/renewal-source
+        run: |
+          python3 -B -m renewal duplicate
+          data_root=WorkElate-Both-Participants/Renewal/data
+          for size in 1000 10000; do
+            if [[ "$size" == 1000 ]]; then
+              reference=pilot.jsonl
+              question=x6f6af0e1c895
+            else
+              reference=rollout.jsonl
+              question=xa9d953a0eb89
+            fi
+            python3 -B -m renewal.benchmark --input "$data_root/$size/renewal" --reference "$reference" --question "$question" --baseline
+            python3 -B -m renewal.benchmark --input "$data_root/$size/renewal" --reference "$reference" --question "$question"
+          done
