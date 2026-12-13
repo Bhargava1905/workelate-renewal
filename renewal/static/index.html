@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Renewal desk | Case replay</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to case</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i></span>Renewal desk</div>
+      <span class="local-status"><span aria-hidden="true"></span>Local simulation</span>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <header class="case-header">
+      <div>
+        <div id="case-context" class="case-context"></div>
+        <h1 id="case-title">Renewal replay</h1>
+        <p id="case-date" class="case-date"></p>
+      </div>
+      <div class="clock-display">
+        <span>Replay time</span>
+        <div><strong id="clock">—</strong><span class="clock-zone">IST</span></div>
+      </div>
+    </header>
+
+    <section class="control-panel panel" aria-label="Replay controls">
+      <form id="clock-form" class="clock-form">
+        <label for="custom-time">Custom time <span>IST · 24-hour</span></label>
+        <div class="clock-form-row">
+          <input id="custom-time" name="time" type="text" inputmode="numeric" pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]" maxlength="5" required aria-describedby="time-format" disabled>
+          <span id="time-format" class="sr-only">Enter hours and minutes in HH:MM format.</span>
+          <button id="custom-submit" class="primary-button" type="submit" disabled>Evaluate<span aria-hidden="true">↗</span></button>
+        </div>
+      </form>
+    </section>
+
+    <div id="load-status" class="load-status" role="status" aria-live="polite">Loading the case…</div>
+    <section id="error-panel" class="panel notice" role="alert" hidden></section>
+    <section id="denied-panel" class="panel notice" hidden><h2>Case unavailable</h2><p>Room details are unavailable to this viewer at the selected time.</p></section>
+
+    <div id="case-content" class="workspace" hidden>
+      <section id="briefing" class="panel briefing" aria-label="Decision briefing"></section>
+      <div class="decision-column">
+        <section id="action-panel" class="panel action-panel" aria-labelledby="action-heading">
+          <div class="panel-heading"><h2 id="action-heading">Action previews</h2><span class="simulation-tag">Simulation</span></div>
+          <div id="reminder"></div>
+          <div id="draft"></div>
+        </section>
+        <section class="panel pricing-panel" aria-labelledby="pricing-heading">
+          <div class="panel-heading"><h2 id="pricing-heading">Why the price changes</h2></div>
+          <div id="pricing"></div>
+        </section>
+        <section class="panel agreement-panel" aria-labelledby="agreement-heading">
+          <div class="panel-heading"><h2 id="agreement-heading">Agreement and approvals</h2></div>
+          <div id="agreement"></div>
+        </section>
+        <section class="panel evidence-panel" aria-labelledby="evidence-heading">
+          <div class="panel-heading"><h2 id="evidence-heading">Decision evidence</h2></div>
+          <div id="evidence" class="record-list"></div>
+          <details id="rejected-panel" class="rejected-panel" open>
+            <summary>Why other records were rejected</summary>
+            <div id="rejected" class="record-list"></div>
+          </details>
+        </section>
+      </div>
+
+      <aside class="timeline-column" aria-label="Changes and case history">
+        <section class="panel changes-panel" aria-labelledby="changes-heading">
+          <div class="panel-heading"><h2 id="changes-heading">What changed</h2><span id="comparison" class="relative-time"></span></div>
+          <div id="changes" class="change-list"></div>
+        </section>
+        <section class="panel timeline-panel" aria-labelledby="timeline-heading">
+          <div class="panel-heading"><h2 id="timeline-heading">Case timeline</h2><span class="relative-time" id="timeline-count"></span></div>
+          <div id="timeline" class="record-list timeline-list" tabindex="0" aria-label="Visible case records"></div>
+        </section>
+        <section class="panel duplicate-panel" aria-labelledby="duplicate-heading">
+          <div class="panel-heading"><h2 id="duplicate-heading">Duplicate replay</h2></div>
+          <p>Replay the same accepted handoff twice and check the reminder proposal.</p>
+          <button id="duplicate-button" class="secondary-button" type="button" disabled>Run duplicate check <span aria-hidden="true">↻</span></button>
+          <div id="duplicate-result" role="status" aria-live="polite"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
